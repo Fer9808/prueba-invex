@@ -11,6 +11,7 @@ public final class SecurityConstants {
             "/actuator/health/**",
             "/actuator/info",
             "/v3/api-docs/**",
+            "/v3/api-docs.yaml",
             "/swagger-ui/**",
             "/swagger-ui.html");
 
