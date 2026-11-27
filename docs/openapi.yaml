@@ -1,0 +1,491 @@
+openapi: 3.0.1
+info:
+  title: Employee Service API
+  description: REST microservice to manage employees. Readers (ROLE_USER) can query;
+    administrators (ROLE_ADMIN) can also modify.
+  contact:
+    name: Employee Service Team
+  license:
+    name: Private
+  version: 1.0.0
+servers:
+- url: http://localhost:8080
+  description: Generated server url
+security:
+- basicAuth: []
+tags:
+- name: Employees
+  description: Employee management operations
+paths:
+  /employees/{id}:
+    get:
+      tags:
+      - Employees
+      summary: Get an employee by id
+      operationId: findById
+      parameters:
+      - name: id
+        in: path
+        description: Employee id
+        required: true
+        schema:
+          type: integer
+          format: int64
+        example: 1
+      responses:
+        "404":
+          description: Employee not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "401":
+          description: Missing or invalid credentials
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "200":
+          description: Employee found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EmployeeResponse"
+        "500":
+          description: Unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "400":
+          description: Invalid id
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    put:
+      tags:
+      - Employees
+      summary: Update all or some fields of an employee
+      operationId: update
+      parameters:
+      - name: id
+        in: path
+        description: Employee id
+        required: true
+        schema:
+          type: integer
+          format: int64
+        example: 1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/EmployeeUpdateRequest"
+        required: true
+      responses:
+        "404":
+          description: Employee not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "422":
+          description: Business rule violated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "400":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: Insufficient permissions
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "401":
+          description: Missing or invalid credentials
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "500":
+          description: Unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "200":
+          description: Employee updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EmployeeResponse"
+    delete:
+      tags:
+      - Employees
+      summary: Delete an employee by id
+      operationId: delete
+      parameters:
+      - name: id
+        in: path
+        description: Employee id
+        required: true
+        schema:
+          type: integer
+          format: int64
+        example: 1
+      responses:
+        "204":
+          description: Employee deleted
+        "404":
+          description: Employee not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: Insufficient permissions
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "401":
+          description: Missing or invalid credentials
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "500":
+          description: Unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /employees:
+    get:
+      tags:
+      - Employees
+      summary: List all employees
+      operationId: findAll
+      responses:
+        "401":
+          description: Missing or invalid credentials
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "200":
+          description: Employees found
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/EmployeeResponse"
+        "500":
+          description: Unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    post:
+      tags:
+      - Employees
+      summary: Create one or several employees
+      description: "Accepts a JSON array (or a single object). The operation is atomic:\
+        \ if any employee is invalid, none is stored."
+      operationId: create
+      requestBody:
+        content:
+          application/json:
+            schema:
+              maxItems: 100
+              minItems: 0
+              type: array
+              items:
+                $ref: "#/components/schemas/EmployeeRequest"
+        required: true
+      responses:
+        "201":
+          description: Employees created
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/EmployeeResponse"
+        "400":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: Insufficient permissions
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "422":
+          description: Business rule violated (e.g. age does not match birth date)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "401":
+          description: Missing or invalid credentials
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "500":
+          description: Unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /employees/search:
+    get:
+      tags:
+      - Employees
+      summary: Search employees by name
+      description: "Case-insensitive partial match on first name, middle name or surnames"
+      operationId: searchByName
+      parameters:
+      - name: name
+        in: query
+        description: Full or partial name
+        required: true
+        schema:
+          maxLength: 50
+          minLength: 2
+          type: string
+        example: jua
+      responses:
+        "200":
+          description: Matching employees (possibly empty)
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/EmployeeResponse"
+        "401":
+          description: Missing or invalid credentials
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "400":
+          description: Invalid search term
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "500":
+          description: Unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+components:
+  schemas:
+    EmployeeUpdateRequest:
+      type: object
+      properties:
+        firstName:
+          maxLength: 50
+          minLength: 1
+          pattern: "^[\\p{L}][\\p{L} '\\-]*$"
+          type: string
+          example: Juan
+        middleName:
+          maxLength: 50
+          minLength: 0
+          pattern: "^[\\p{L}][\\p{L} '\\-]*$"
+          type: string
+        paternalSurname:
+          maxLength: 50
+          minLength: 1
+          pattern: "^[\\p{L}][\\p{L} '\\-]*$"
+          type: string
+        maternalSurname:
+          maxLength: 50
+          minLength: 0
+          pattern: "^[\\p{L}][\\p{L} '\\-]*$"
+          type: string
+        age:
+          maximum: 100
+          minimum: 18
+          type: integer
+          format: int32
+        sex:
+          type: string
+          enum:
+          - MALE
+          - FEMALE
+          - OTHER
+        birthDate:
+          pattern: dd-MM-yyyy
+          type: string
+          example: 15-03-1995
+        jobTitle:
+          maxLength: 100
+          minLength: 1
+          type: string
+          example: Tech Lead
+        active:
+          type: boolean
+          example: false
+      description: Fields to update; omitted fields keep their current value
+    ErrorResponse:
+      type: object
+      properties:
+        timestamp:
+          type: string
+          format: date-time
+        status:
+          type: integer
+          format: int32
+          example: 404
+        error:
+          type: string
+          example: Not Found
+        message:
+          type: string
+          example: Employee with id 10 was not found
+        path:
+          type: string
+          example: /employees/10
+        correlationId:
+          type: string
+          example: 4f1c2b0e-8d1e-4a43-9a0e-3c8c3f1d2a77
+        violations:
+          type: array
+          items:
+            $ref: "#/components/schemas/FieldViolation"
+      description: Error details
+    FieldViolation:
+      type: object
+      properties:
+        field:
+          type: string
+          example: firstName
+        message:
+          type: string
+          example: must not be blank
+      description: Invalid field
+    EmployeeResponse:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+          example: 1
+        firstName:
+          type: string
+          example: Juan
+        middleName:
+          type: string
+          example: Carlos
+        paternalSurname:
+          type: string
+          example: Perez
+        maternalSurname:
+          type: string
+          example: Lopez
+        age:
+          type: integer
+          format: int32
+          example: 30
+        sex:
+          type: string
+          example: MALE
+          enum:
+          - MALE
+          - FEMALE
+          - OTHER
+        birthDate:
+          type: string
+          example: 15-03-1995
+        jobTitle:
+          type: string
+          example: Software Engineer
+        createdAt:
+          type: string
+          example: 27-11-2026 10:15:30
+        active:
+          type: boolean
+          example: true
+      description: Registered employee
+    EmployeeRequest:
+      required:
+      - age
+      - birthDate
+      - firstName
+      - jobTitle
+      - paternalSurname
+      - sex
+      type: object
+      properties:
+        firstName:
+          maxLength: 50
+          minLength: 0
+          pattern: "^[\\p{L}][\\p{L} '\\-]*$"
+          type: string
+          example: Juan
+        middleName:
+          maxLength: 50
+          minLength: 0
+          pattern: "^[\\p{L}][\\p{L} '\\-]*$"
+          type: string
+          example: Carlos
+        paternalSurname:
+          maxLength: 50
+          minLength: 0
+          pattern: "^[\\p{L}][\\p{L} '\\-]*$"
+          type: string
+          example: Perez
+        maternalSurname:
+          maxLength: 50
+          minLength: 0
+          pattern: "^[\\p{L}][\\p{L} '\\-]*$"
+          type: string
+          example: Lopez
+        age:
+          maximum: 100
+          minimum: 18
+          type: integer
+          format: int32
+          example: 30
+        sex:
+          type: string
+          example: MALE
+          enum:
+          - MALE
+          - FEMALE
+          - OTHER
+        birthDate:
+          pattern: dd-MM-yyyy
+          type: string
+          example: 15-03-1995
+        jobTitle:
+          maxLength: 100
+          minLength: 0
+          type: string
+          example: Software Engineer
+        active:
+          type: boolean
+          description: Defaults to true when omitted
+          example: true
+      description: Employee to be registered
+  securitySchemes:
+    basicAuth:
+      type: http
+      scheme: basic
