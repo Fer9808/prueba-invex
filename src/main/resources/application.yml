@@ -48,8 +48,19 @@ info:
     name: ${spring.application.name}
     version: '@project.version@'
 
+app:
+  security:
+    users:
+      reader:
+        username: ${API_READER_USERNAME:}
+        password: ${API_READER_PASSWORD:}
+      admin:
+        username: ${API_ADMIN_USERNAME:}
+        password: ${API_ADMIN_PASSWORD:}
+
 springdoc:
   api-docs:
+    enabled: ${API_DOCS_ENABLED:true}
     path: /v3/api-docs
   swagger-ui:
     path: /swagger-ui.html
@@ -65,6 +76,17 @@ spring:
     url: jdbc:h2:mem:employees;MODE=Oracle;DB_CLOSE_DELAY=-1
     username: sa
     password: ''
+
+# Development-only credentials. Never used outside the local profile.
+app:
+  security:
+    users:
+      reader:
+        username: reader
+        password: reader-local-pwd
+      admin:
+        username: admin
+        password: admin-local-pwd
 
 ---
 # Oracle profile: used by docker-compose and higher environments
