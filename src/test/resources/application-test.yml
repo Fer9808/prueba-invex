@@ -1,0 +1,22 @@
+spring:
+  datasource:
+    url: jdbc:h2:mem:employees-test;MODE=Oracle;DB_CLOSE_DELAY=-1
+    username: sa
+    password: ''
+
+app:
+  security:
+    users:
+      reader:
+        username: reader
+        password: reader-test-pwd
+      admin:
+        username: admin
+        password: admin-test-pwd
+
+logging:
+  file:
+    name: target/logs/employee-service-test.log
+  level:
+    root: WARN
+    com.invex.employee.logging: INFO

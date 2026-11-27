@@ -1,0 +1,11 @@
+# Default Gitleaks rules plus an allowlist for documented, non-secret placeholders.
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Template placeholders and test-only credentials"
+paths = [
+  '''\.env\.example$''',
+  '''src/test/resources/application-test\.yml$''',
+  '''postman/.*\.json$''',
+]

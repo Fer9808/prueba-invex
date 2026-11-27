@@ -1,0 +1,52 @@
+# Accepted risks for the Spring Boot 2.7 line (OSS support ended in 2023).
+# Every entry has no open source fix compatible with Boot 2.7 / Spring 5.3 and a review date.
+# Removal path: migrate to Spring Boot 3.5.x (see SECURITY.md).
+vulnerabilities:
+  - id: CVE-2016-1000027
+    statement: "Not applicable: HttpInvokerServiceExporter / Java deserialization endpoints are not used."
+    expired_at: 2027-06-30
+  - id: CVE-2024-38816
+    statement: "Not applicable: functional RouterFunctions with static resources are not used."
+    expired_at: 2027-06-30
+  - id: CVE-2024-38819
+    statement: "Not applicable: functional web framework static resources are not used."
+    expired_at: 2027-06-30
+  - id: CVE-2025-22235
+    statement: "Not applicable: EndpointRequest.to() matchers are not used in the security configuration."
+    expired_at: 2027-06-30
+  - id: CVE-2025-22228
+    statement: "Mitigated: configured passwords are limited to 72 characters, the BCrypt input limit."
+    expired_at: 2027-06-30
+  - id: CVE-2026-22733
+    statement: "Mitigated: Cloud Foundry actuator endpoints are disabled (management.cloudfoundry.enabled=false)."
+    expired_at: 2027-06-30
+  - id: CVE-2025-41249
+    statement: "Low exposure: method security annotations on generic types are not used."
+    expired_at: 2027-06-30
+  - id: CVE-2026-40973
+    statement: "Accepted until Boot 3.5 migration: no fix in Spring Boot 2.7.x."
+    expired_at: 2027-03-31
+  - id: CVE-2026-41716
+    statement: "Accepted until Boot 3.5 migration: no fix in Spring Data 2.7.x."
+    expired_at: 2027-03-31
+  - id: CVE-2026-40984
+    statement: "Accepted until Boot 3.5 migration: no fix in Micrometer 1.9.x; only health/info are exposed."
+    expired_at: 2027-03-31
+  - id: CVE-2026-22732
+    statement: "Accepted until Boot 3.5 migration: no fix in Spring Security 5.7.x."
+    expired_at: 2027-03-31
+  - id: CVE-2026-41849
+    statement: "Accepted until Boot 3.5 migration: SpEL is never evaluated from user input."
+    expired_at: 2027-03-31
+  - id: CVE-2026-41850
+    statement: "Accepted until Boot 3.5 migration: SpEL is never evaluated from user input."
+    expired_at: 2027-03-31
+  - id: CVE-2026-47884
+    statement: "Accepted until Boot 3.5 migration: no fix in Spring Framework 5.3.x."
+    expired_at: 2027-03-31
+  - id: CVE-2026-41842
+    statement: "Accepted until Boot 3.5 migration: only Swagger UI static resources are served; disable with API_DOCS_ENABLED=false."
+    expired_at: 2027-03-31
+  - id: CVE-2026-41845
+    statement: "Accepted until Boot 3.5 migration: no fix in Spring Framework 5.3.x."
+    expired_at: 2027-03-31

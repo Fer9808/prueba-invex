@@ -1,0 +1,131 @@
+server:
+  port: ${SERVER_PORT:8080}
+  shutdown: graceful
+  error:
+    include-stacktrace: never
+    include-message: never
+
+spring:
+  application:
+    name: employee-service
+  profiles:
+    default: local
+  lifecycle:
+    timeout-per-shutdown-phase: 20s
+  jackson:
+    default-property-inclusion: non_null
+    deserialization:
+      fail-on-unknown-properties: true
+      accept-single-value-as-array: true
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: none # schema is owned by Flyway migrations
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+
+management:
+  cloudfoundry:
+    enabled: false
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      probes:
+        enabled: true
+      show-details: when-authorized
+  info:
+    env:
+      enabled: true
+
+info:
+  app:
+    name: ${spring.application.name}
+    version: '@project.version@'
+
+app:
+  security:
+    users:
+      reader:
+        username: ${API_READER_USERNAME:}
+        password: ${API_READER_PASSWORD:}
+      admin:
+        username: ${API_ADMIN_USERNAME:}
+        password: ${API_ADMIN_PASSWORD:}
+
+  logging:
+    headers-enabled: ${LOG_HEADERS_ENABLED:true}
+    masked-headers: authorization,cookie,set-cookie,proxy-authorization,x-api-key
+    excluded-paths: /actuator
+
+logging:
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss.SSS} %5p [${spring.application.name},%X{correlationId:-}] %t %logger{36} : %m%n"
+    file: "%d{yyyy-MM-dd HH:mm:ss.SSS} %5p [${spring.application.name},%X{correlationId:-}] %t %logger{36} : %m%n"
+  file:
+    name: ${LOG_FILE:logs/employee-service.log}
+  logback:
+    rollingpolicy:
+      max-file-size: 10MB
+      max-history: 7
+      total-size-cap: 100MB
+  level:
+    root: INFO
+    com.invex.employee: ${APP_LOG_LEVEL:INFO}
+    org.hibernate.SQL: WARN
+
+springdoc:
+  api-docs:
+    enabled: ${API_DOCS_ENABLED:true}
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+    operations-sorter: method
+
+---
+# Local profile: in-memory H2 emulating Oracle, handy without Docker
+spring:
+  config:
+    activate:
+      on-profile: local
+  datasource:
+    url: jdbc:h2:mem:employees;MODE=Oracle;DB_CLOSE_DELAY=-1
+    username: sa
+    password: ''
+
+# Development-only credentials. Never used outside the local profile.
+app:
+  security:
+    users:
+      reader:
+        username: reader
+        password: reader-local-pwd
+      admin:
+        username: admin
+        password: admin-local-pwd
+
+---
+# Oracle profile: used by docker-compose and higher environments
+spring:
+  config:
+    activate:
+      on-profile: oracle
+  datasource:
+    url: ${DB_URL:jdbc:oracle:thin:@//localhost:1521/FREEPDB1}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+    driver-class-name: oracle.jdbc.OracleDriver
+    hikari:
+      pool-name: employee-pool
+      maximum-pool-size: ${DB_POOL_MAX:10}
+      minimum-idle: 2
+      connection-timeout: 10000
+  jpa:
+    database-platform: org.hibernate.dialect.Oracle12cDialect
