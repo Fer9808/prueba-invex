@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Every exclusion must be justified. -->
+<FindBugsFilter>
+    <!-- Lombok/records expose mutable java.time or collections by design in DTOs and JPA entities. -->
+    <Match>
+        <Or>
+            <Package name="com.invex.employee.dto"/>
+            <Package name="com.invex.employee.domain"/>
+        </Or>
+        <Bug pattern="EI_EXPOSE_REP,EI_EXPOSE_REP2"/>
+    </Match>
+    <!-- Spring injects managed beans through constructors; storing them is the intended design. -->
+    <Match>
+        <Bug pattern="EI_EXPOSE_REP2"/>
+        <Or>
+            <Class name="~.*(Service|Controller|Validator|Writer|Filter|Config)(Impl)?"/>
+        </Or>
+    </Match>
+    <!-- CSRF is disabled on purpose: the API is stateless (HTTP Basic, no session, no cookies),
+         so browsers cannot replay an authenticated session against it. -->
+    <Match>
+        <Class name="com.invex.employee.security.SecurityConfig"/>
+        <Bug pattern="SPRING_CSRF_PROTECTION_DISABLED"/>
+    </Match>
+</FindBugsFilter>

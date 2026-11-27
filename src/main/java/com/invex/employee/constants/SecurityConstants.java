@@ -1,17 +1,18 @@
 package com.invex.employee.constants;
 
+import java.util.List;
+
 public final class SecurityConstants {
 
     public static final String ROLE_USER = "USER";
     public static final String ROLE_ADMIN = "ADMIN";
 
-    public static final String[] PUBLIC_PATHS = {
-        "/actuator/health/**",
-        "/actuator/info",
-        "/v3/api-docs/**",
-        "/swagger-ui/**",
-        "/swagger-ui.html"
-    };
+    public static final List<String> PUBLIC_PATHS = List.of(
+            "/actuator/health/**",
+            "/actuator/info",
+            "/v3/api-docs/**",
+            "/swagger-ui/**",
+            "/swagger-ui.html");
 
     public static final String CONTENT_SECURITY_POLICY = "default-src 'self'; img-src 'self' data:; "
             + "style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; form-action 'self'";

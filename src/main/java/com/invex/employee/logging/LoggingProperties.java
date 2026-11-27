@@ -12,4 +12,9 @@ public record LoggingProperties(
         @DefaultValue({"authorization", "cookie", "set-cookie", "proxy-authorization", "x-api-key"})
         Set<String> maskedHeaders,
         @DefaultValue("/actuator") Set<String> excludedPaths) {
+
+    public LoggingProperties {
+        maskedHeaders = Set.copyOf(maskedHeaders);
+        excludedPaths = Set.copyOf(excludedPaths);
+    }
 }

@@ -30,6 +30,8 @@ spring:
     locations: classpath:db/migration
 
 management:
+  cloudfoundry:
+    enabled: false
   endpoints:
     web:
       exposure:
