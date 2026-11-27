@@ -4,6 +4,16 @@ spring:
     username: sa
     password: ''
 
+app:
+  security:
+    users:
+      reader:
+        username: reader
+        password: reader-test-pwd
+      admin:
+        username: admin
+        password: admin-test-pwd
+
 logging:
   level:
     root: WARN
