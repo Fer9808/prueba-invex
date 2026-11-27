@@ -15,5 +15,8 @@ app:
         password: admin-test-pwd
 
 logging:
+  file:
+    name: target/logs/employee-service-test.log
   level:
     root: WARN
+    com.invex.employee.logging: INFO

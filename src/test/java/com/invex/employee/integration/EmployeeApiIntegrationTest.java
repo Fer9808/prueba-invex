@@ -103,9 +103,11 @@ class EmployeeApiIntegrationTest {
     @Test
     @DisplayName("requests without valid credentials get 401 with a JSON body")
     void unauthorized() throws Exception {
-        mockMvc.perform(get("/employees"))
+        mockMvc.perform(get("/employees").header("X-Correlation-Id", "trace-401"))
                 .andExpect(status().isUnauthorized())
-                .andExpect(jsonPath("$.status", is(401)));
+                .andExpect(header().string("X-Correlation-Id", "trace-401"))
+                .andExpect(jsonPath("$.status", is(401)))
+                .andExpect(jsonPath("$.correlationId", is("trace-401")));
 
         mockMvc.perform(get("/employees").with(httpBasic("admin", "wrong-password")))
                 .andExpect(status().isUnauthorized());
