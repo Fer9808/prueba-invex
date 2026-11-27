@@ -13,7 +13,7 @@ import org.springframework.validation.annotation.Validated;
 @ConfigurationProperties(prefix = "app.security.users")
 public record SecurityUsersProperties(@Valid @NotNull Credentials reader, @Valid @NotNull Credentials admin) {
 
-    public record Credentials(@NotBlank String username, @NotBlank @Size(min = 12) String password) {
+    public record Credentials(@NotBlank String username, @NotBlank @Size(min = 12, max = 72) String password) {
 
         @Override
         public String toString() {

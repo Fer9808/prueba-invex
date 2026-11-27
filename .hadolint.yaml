@@ -1,0 +1,5 @@
+failure-threshold: warning
+ignored:
+  # Pinning every apt package version would block OS security patches applied by "apt-get upgrade".
+  - DL3005
+  - DL3008

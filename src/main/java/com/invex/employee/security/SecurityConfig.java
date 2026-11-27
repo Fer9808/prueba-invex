@@ -39,7 +39,7 @@ public class SecurityConfig {
                 .sessionManagement().sessionCreationPolicy(SessionCreationPolicy.STATELESS)
                 .and()
                 .authorizeHttpRequests(auth -> auth
-                        .antMatchers(PUBLIC_PATHS).permitAll()
+                        .antMatchers(PUBLIC_PATHS.toArray(String[]::new)).permitAll()
                         .antMatchers(HttpMethod.GET, EMPLOYEES_PATH, EMPLOYEES_PATTERN).hasAnyRole(ROLE_USER, ROLE_ADMIN)
                         .antMatchers(HttpMethod.POST, EMPLOYEES_PATH).hasRole(ROLE_ADMIN)
                         .antMatchers(HttpMethod.PUT, EMPLOYEES_PATTERN).hasRole(ROLE_ADMIN)

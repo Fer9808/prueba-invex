@@ -4,6 +4,7 @@ import com.invex.employee.constants.ErrorMessages;
 import com.invex.employee.constants.TraceConstants;
 import com.invex.employee.dto.ErrorResponse;
 import com.invex.employee.dto.ErrorResponse.FieldViolation;
+import com.invex.employee.logging.LogSanitizer;
 import java.time.LocalDateTime;
 import java.util.Comparator;
 import java.util.List;
@@ -111,7 +112,8 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ErrorResponse> handleUnexpected(Exception ex, HttpServletRequest request) {
-        log.error("Unexpected error processing {} {}", request.getMethod(), request.getRequestURI(), ex);
+        log.error("Unexpected error processing {} {}", LogSanitizer.sanitize(request.getMethod()),
+                LogSanitizer.sanitize(request.getRequestURI()), ex);
         return build(HttpStatus.INTERNAL_SERVER_ERROR, ErrorMessages.UNEXPECTED_ERROR, request, List.of());
     }
 
